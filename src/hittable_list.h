@@ -1,13 +1,11 @@
 #ifndef HITTABLE_LIST_H
 #define HITTABLE_LIST_H
 
+#include "path_tracer.h"
 #include "hittable.h"
 
-#include <memory>
 #include <vector>
 
-using std::make_shared;
-using std::shared_ptr;
 
 class hittable_list : public hittable {
     public:
@@ -26,7 +24,7 @@ class hittable_list : public hittable {
             this->objects.push_back(object);
         }
 
-        bool hit(const ray& r, double ray_tmin, double ray_tmax, hit_record& rec) {
+        bool hit(const ray& r, double ray_tmin, double ray_tmax, hit_record& rec) const override {
             // recursive hit check.
             hit_record temp_rec;
             bool hit_anything = false;
