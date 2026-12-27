@@ -5,8 +5,16 @@
 class hit_record {
     public:
         point3 p;
-        vec3 normal;
+        vec3 normal; // always opposite direction of incident ray
         double t;
+        bool front_face;
+
+        void set_face_normal(const ray& r, const vec3&outward_normal) {
+            // Sets the hit record normal vector.
+            // NOTE: the parameter `outward_normal` is assumed to have unit length.
+            this->front_face = dot(r.direction(), outward_normal) < 0;
+            this->normal = front_face ? outward_normal : (-1 * outward_normal);
+        }
 };
 
 class hittable {
