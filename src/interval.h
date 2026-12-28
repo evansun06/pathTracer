@@ -1,0 +1,34 @@
+#ifndef INTERVAL_H
+#define INTERVAL_H
+
+#include "path_tracer.h"
+
+class interval {
+    public:
+        double min;
+        double max;
+
+        interval() : min(+infinity), max(-infinity) {} // Default interval is empty
+        interval(double min, double max) : min(min), max(max) {}
+
+        double size() const {
+            return this->max - this->min;
+        }
+
+        bool contains(double x) const {
+            return this->min <= x && x <= this->max;
+        }
+
+        bool surrounds(double x) const {
+            return min < x && x < max;
+        }
+
+        // static common intervals
+        static const interval empty;
+        static const interval universe;
+};
+
+const interval interval::empty = interval(+infinity, -infinity);
+const interval interval::universe = interval(-infinity, +infinity);
+
+#endif
