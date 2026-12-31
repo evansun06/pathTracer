@@ -1,12 +1,16 @@
 #ifndef HITTABLE_H
 #define HITTABLE_H
 
+#include "path_tracer.h"
 #include "ray.h"
+
+class material;
 
 class hit_record {
     public:
         point3 p;
         vec3 normal; // always opposite direction of incident ray
+        shared_ptr<material> mat;
         double t;
         bool front_face;
 

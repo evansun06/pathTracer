@@ -3,6 +3,7 @@
 
 #include "path_tracer.h"
 #include "hittable.h"
+#include "material.h"
 
 class camera {
     public:
@@ -105,10 +106,11 @@ class camera {
             hit_record rec;
 
             if (world.hit(r, interval(0.001, infinity), rec)) {
-                // randomly distributed ray = diffuse surface
-                // lambertian distribution
-                vec3 direction = rec.normal + random_on_hemisphere(rec.normal);
-                return 0.5 * ray_color(ray(rec.p, direction), depth - 1, world);
+                ray scattered;
+                color attenuation;
+                if (rec.mat->scatter(r, rec, attenuation, scattered)) {
+                    return attenuation * ray_color(scattered, depth-1, world);
+                }
             }
 
             vec3 unit_direction = unit_vector(r.direction());
