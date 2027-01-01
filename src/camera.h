@@ -13,6 +13,9 @@ class camera {
         int    max_depth         = 10;   // Maximum number of ray bounces into scene 
 
         double vfov = 90; // Vertical view angle (field of view)
+        point3 lookfrom = point3(0,0,0);
+        point3 lookat = point3(0,0,-1);
+        vec3 vup = vec3(0,1,0);
 
         void render(const hittable& world) {
             initialize();
@@ -46,6 +49,7 @@ class camera {
         point3  pixel00_loc;            // Location of pixel (0,0) in view space
         vec3    pixel_delta_u;          // Offset to pixel to the right
         vec3    pixel_delta_v;          // Offset to pixel below
+        vec3    u, v, w;                // Camera frame basis vectors
 
         void initialize() {
             // Calculate the image height, and ensure that it's at least 1.
@@ -54,26 +58,30 @@ class camera {
 
             this->pixel_samples_scale = 1.0 / this->samples_per_pixel;
 
-            center = point3(0, 0, 0);
+            center = this->lookfrom;
 
             // Define the viewport space
-            auto focal_length = 1.0; // distance of viewplane from camera along -z
+            auto focal_length = (lookfrom - lookat).length();  // Distance from camera center to viewport along viewing direction
             auto theta = degrees_to_radians(vfov);
             auto h = std::tan(theta/2);
             auto viewport_height = 2 * h * focal_length;
             auto viewport_width = viewport_height * (double(image_width)/double(image_height));
 
+            // Calculate the u,v,w unit basis vectors for the camera coordinate frame.
+            w = unit_vector(lookfrom - lookat);
+            u = unit_vector(cross(vup, w));
+            v = cross(w, u);
+
             // Calculate the vectors across the horizontal(u) and down the vertical(v) viewport edges.
-            auto viewport_u = vec3(viewport_width, 0, 0);
-            auto viewport_v = vec3(0, -viewport_height, 0);
+            vec3 viewport_u = viewport_width * u;    // Vector across viewport horizontal edge
+            vec3 viewport_v = viewport_height * (-1 * v);  // Vector down viewport vertical edge
 
             // Calculate and initialize du and dv
             pixel_delta_u = viewport_u / image_width;
             pixel_delta_v = viewport_v / image_height;
 
             // Calculate the location of the upper left pixel (view space)
-            auto viewport_upper_left =
-                center - vec3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
+            auto viewport_upper_left = center - (focal_length * w) - viewport_u/2 - viewport_v/2;
             pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
         }
 
